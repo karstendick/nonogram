@@ -185,7 +185,7 @@ function App() {
   // Game page
 
   return (
-    <div className="h-[100dvh] roomy:h-[calc(100dvh-4rem)] bg-white roomy:bg-gradient-to-br roomy:from-blue-50 roomy:to-indigo-100 flex flex-col items-center roomy:p-8">
+    <div className="h-[100dvh] roomy:h-[calc(100dvh-4rem)] bg-gray-50 roomy:bg-gradient-to-br roomy:from-blue-50 roomy:to-indigo-100 flex flex-col items-center roomy:p-8">
       {/* Header - minimal on mobile, full on desktop */}
       <div className="w-full roomy:text-center roomy:mb-6">
         {/* Mobile header - compact */}
