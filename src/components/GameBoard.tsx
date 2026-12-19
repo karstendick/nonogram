@@ -31,6 +31,21 @@ interface GameBoardProps {
   interactive?: boolean;
 }
 
+/**
+ * Widens a completed clue's tap target: from the grid's edge out to the edge
+ * of the board's area (left of a row clue, above a column clue). With larger
+ * cells there is room around the clues, and a tap just past the numbers used
+ * to land on nothing. It is a child of the clue, so a tap or hover on it is
+ * one on the clue. The board's area clips it, so it never adds scrolling.
+ */
+function ClueHitArea({ side, gap }: { side: 'row' | 'column'; gap: number }) {
+  const style: React.CSSProperties =
+    side === 'row'
+      ? { top: 0, bottom: 0, right: -gap, left: '-100vw' }
+      : { left: 0, right: 0, bottom: -gap, top: '-100vh' };
+  return <span aria-hidden="true" data-clue-hit-area={side} className="absolute" style={style} />;
+}
+
 export function GameBoard({ displayGrid, interactive = true }: GameBoardProps) {
   const { currentPuzzle, playerGrid: storeGrid, markMultipleCells } = useGameStore();
   const playerGrid = displayGrid ?? storeGrid;
@@ -175,7 +190,7 @@ export function GameBoard({ displayGrid, interactive = true }: GameBoardProps) {
                       handleColClueClick(colIndex);
                     }
                   }}
-                  className={`flex flex-col items-center justify-end select-none ${
+                  className={`relative flex flex-col items-center justify-end select-none ${
                     isComplete ? 'cursor-pointer hover:bg-gray-100 rounded' : ''
                   }`}
                   style={{
@@ -184,6 +199,7 @@ export function GameBoard({ displayGrid, interactive = true }: GameBoardProps) {
                     gap: 2,
                   }}
                 >
+                  {isComplete && <ClueHitArea side="column" gap={g.gap} />}
                   {clues.map((clue, idx) => (
                     <div
                       key={idx}
@@ -219,7 +235,7 @@ export function GameBoard({ displayGrid, interactive = true }: GameBoardProps) {
                       handleRowClueClick(rowIndex);
                     }
                   }}
-                  className={`flex items-center justify-end select-none ${
+                  className={`relative flex items-center justify-end select-none ${
                     isComplete ? 'cursor-pointer hover:bg-gray-100 rounded' : ''
                   }`}
                   style={{
@@ -229,6 +245,7 @@ export function GameBoard({ displayGrid, interactive = true }: GameBoardProps) {
                     paddingRight: g.gap,
                   }}
                 >
+                  {isComplete && <ClueHitArea side="row" gap={g.gap} />}
                   {clues.map((clue, idx) => (
                     <div
                       key={idx}
