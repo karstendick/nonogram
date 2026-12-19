@@ -1,1 +1,0 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/nonogram/preview/claude-playwright-1-66/sw.js', { scope: '/nonogram/preview/claude-playwright-1-66/' })})}
