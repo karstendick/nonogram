@@ -83,7 +83,7 @@ body {
 /* Same condition as Tailwind's `roomy` screen: a short landscape screen needs
    this space for the board. The game page subtracts this padding from its
    height (roomy:h-[calc(100dvh-4rem)]). */
-@media (min-width: 640px) and (min-height: 700px) {
+@media (min-width: 640px) and (min-height: 700px) and (pointer: fine) {
   #root {
     padding: 2rem;
   }

@@ -72,18 +72,16 @@ for (const [name, code] of [
   });
 }
 
-test('touch screens keep the mode toggle', async ({ page, hasTouch, browserName }) => {
+test('touch screens keep the mode toggle, at any size', async ({ page, hasTouch }) => {
+  // A touch screen has no right-click, so the fill/mark toggle is the only way
+  // to mark a cell empty. The iPhone Duo's inner screen is wide and tall
+  // enough for the desktop layout, which hid the toggle there.
   test.skip(!hasTouch, 'desktop marks with right-click');
-  test.skip(browserName !== 'chromium', 'layout check only');
-  const viewport = page.viewportSize();
-  // The full desktop layout, without the toggle, is for screens 640 wide and
-  // 700 tall; anything smaller is a phone layout and needs the toggle.
-  test.skip(!!viewport && viewport.width >= 640 && viewport.height >= 700, 'roomy layout');
 
   await page.goto('/');
   await openPuzzleByCode(page, CODES.medium15);
-  await expect(page.getByRole('button', { name: 'Fill mode' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Mark empty mode' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Fill mode' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Mark empty mode' })).toBeInViewport({ ratio: 1 });
 });
 
 test.describe('iPhone Duo: folding and rotating mid-game', () => {
@@ -101,9 +99,9 @@ test.describe('iPhone Duo: folding and rotating mid-game', () => {
     // outer portrait → unfold → rotate → rotate back → fold → outer landscape
     const views = [
       { width: 466, height: 678 },
-      { width: 626, height: 890 },
-      { width: 890, height: 626 },
-      { width: 626, height: 890 },
+      { width: 669, height: 951 },
+      { width: 951, height: 669 },
+      { width: 669, height: 951 },
       { width: 466, height: 678 },
       { width: 678, height: 466 },
     ];
