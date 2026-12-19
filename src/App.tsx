@@ -185,11 +185,11 @@ function App() {
   // Game page
 
   return (
-    <div className="min-h-screen bg-white sm:bg-gradient-to-br sm:from-blue-50 sm:to-indigo-100 flex flex-col items-center sm:p-8">
+    <div className="h-[100dvh] roomy:h-[calc(100dvh-4rem)] bg-white roomy:bg-gradient-to-br roomy:from-blue-50 roomy:to-indigo-100 flex flex-col items-center roomy:p-8">
       {/* Header - minimal on mobile, full on desktop */}
-      <div className="w-full sm:text-center sm:mb-6">
+      <div className="w-full roomy:text-center roomy:mb-6">
         {/* Mobile header - compact */}
-        <div className="sm:hidden px-2 py-2 bg-gray-50">
+        <div className="roomy:hidden px-2 py-2 bg-gray-50">
           <div className="flex items-center justify-between mb-1">
             <button
               onClick={handleBackToLanding}
@@ -219,11 +219,11 @@ function App() {
         </div>
 
         {/* Desktop header - full */}
-        <div className="hidden sm:block">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">Nonogram Puzzle</h1>
+        <div className="hidden roomy:block">
+          <h1 className="text-3xl roomy:text-4xl font-bold text-gray-800 mb-2">Nonogram Puzzle</h1>
           {currentPuzzle && (
             <>
-              <div className="text-sm sm:text-base text-gray-600">
+              <div className="text-sm roomy:text-base text-gray-600">
                 <span className="font-semibold">{currentPuzzle.title}</span>
                 <span className="mx-2">•</span>
                 <RatingBadge rating={currentPuzzle.rating} reveal={isComplete} />
@@ -247,7 +247,9 @@ function App() {
       </div>
 
       {/* Game Board - maximize space on mobile */}
-      <div className="w-full flex-1 overflow-x-auto overflow-y-auto flex flex-col items-center sm:mb-6 sm:flex-initial sm:max-h-[70vh]">
+      {/* The board takes all the height the header leaves; GameBoard sizes its
+          cells to fit. Landscape puts the mode toggle beside the board. */}
+      <div className="w-full flex-1 min-h-0 flex flex-col landscape:flex-row roomy:mb-6">
         {replayPhase === 'playing' && currentPuzzle ? (
           <SolveReplay
             sequence={replaySequence}
@@ -260,7 +262,7 @@ function App() {
           <>
             <GameBoard />
             {/* Mobile Mode Toggle - directly below puzzle */}
-            <div className="w-full px-2 mt-1 mb-2 sm:hidden">
+            <div className="w-full shrink-0 px-2 mt-1 mb-2 roomy:hidden landscape:w-auto landscape:my-0 landscape:self-center">
               <ModeToggle />
             </div>
           </>
@@ -268,7 +270,7 @@ function App() {
       </div>
 
       {/* Help tooltip - desktop only */}
-      <div className="hidden sm:block mt-8">
+      <div className="hidden roomy:block shrink-0">
         <div className="relative inline-block group">
           <button
             className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 transition-colors text-gray-600 hover:text-gray-800 select-none"

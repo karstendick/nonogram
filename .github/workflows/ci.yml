@@ -60,6 +60,9 @@ jobs:
       - name: Run Playwright tests
         run: npm run test:e2e -- --project="Desktop Chrome" --project="iPhone 14"
 
+      - name: Run board-fit tests on the iPhone Duo
+        run: npm run test:e2e -- e2e/board-fits-screen.spec.ts --project="iPhone Duo*"
+
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v7

@@ -100,9 +100,6 @@ export function Cell({
     }
   };
 
-  // Use smaller cells for large puzzles on mobile to fit entire puzzle on screen
-  const isLargePuzzle = gridWidth > 10 || gridHeight > 10;
-
   // Check if this cell is a mistake
   // - Filled when it should be empty
   // - Marked empty when it should be filled
@@ -111,10 +108,8 @@ export function Cell({
     (state === CellState.MarkedEmpty && solutionValue);
 
   const getCellClasses = () => {
-    // 15x15 uses ~22px cells, smaller puzzles use 40px
-    const mobileSizeClass = isLargePuzzle ? 'w-[22px] h-[22px]' : 'w-10 h-10';
-
-    const base = `${mobileSizeClass} sm:w-12 sm:h-12 border border-gray-400 relative flex items-center justify-center select-none touch-none ${
+    // Size comes from the board's --cell, which GameBoard fits to the screen
+    const base = `w-[var(--cell)] h-[var(--cell)] border border-gray-400 relative flex items-center justify-center select-none touch-none ${
       interactive ? 'cursor-pointer' : 'cursor-default'
     }`;
 
@@ -173,9 +168,10 @@ export function Cell({
       {state === CellState.MarkedEmpty && (
         <span
           className={`font-thin absolute ${animateMarks ? 'animate-mark-fade' : ''} ${
-            isLargePuzzle ? 'text-[21px] sm:text-[46px]' : 'text-[38px] sm:text-[46px]'
-          } ${isMistake ? 'text-red-600' : 'text-gray-800'}`}
+            isMistake ? 'text-red-600' : 'text-gray-800'
+          }`}
           style={{
+            fontSize: 'calc(var(--cell) * 0.95)',
             top: '54%',
             left: '50%',
             transform: 'translate(-50%, -50%)',

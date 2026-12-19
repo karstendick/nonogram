@@ -79,12 +79,12 @@ export function SolveReplay({
 
   return (
     <div
-      className="flex flex-col items-center"
+      className="flex-1 min-h-0 w-full flex flex-col items-center"
       style={{ '--replay-fade-ms': `${timing.fadeMs}ms` } as React.CSSProperties}
     >
       <GameBoard displayGrid={grid} interactive={false} />
 
-      <div className="mt-3 flex flex-col items-center gap-2">
+      <div className="shrink-0 mt-3 flex flex-col items-center gap-2">
         <p className="text-sm text-gray-600" role="status">
           Replaying your solve…
         </p>
