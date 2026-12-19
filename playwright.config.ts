@@ -3,6 +3,23 @@ import { defineConfig, devices } from '@playwright/test';
 const isCI = process.env['CI'] !== undefined;
 
 /**
+ * iPhone Duo (Apple's foldable). Playwright has no preset for it yet, so
+ * these are built by hand: the published panel resolutions (outer 1398×2034,
+ * inner 1878×2670) at 3× give CSS viewports of 466×678 and 626×890.
+ * The figures come from third-party spec sites, not Apple, and their reported
+ * viewports disagree, so replace these with a preset once Playwright ships
+ * one. Heights are the whole screen; Safari's toolbars take some of that.
+ */
+const iPhoneDuo = (width: number, height: number) => ({
+  ...devices['iPhone 15 Pro'],
+  viewport: { width, height },
+  screen: { width, height },
+  deviceScaleFactor: 3,
+  isMobile: true,
+  hasTouch: true,
+});
+
+/**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
@@ -68,6 +85,11 @@ export default defineConfig({
         ...devices['Pixel 7'],
       },
     },
+
+    { name: 'iPhone Duo outer', use: iPhoneDuo(466, 678) },
+    { name: 'iPhone Duo outer landscape', use: iPhoneDuo(678, 466) },
+    { name: 'iPhone Duo inner', use: iPhoneDuo(626, 890) },
+    { name: 'iPhone Duo inner landscape', use: iPhoneDuo(890, 626) },
 
     {
       name: 'iPad Pro',

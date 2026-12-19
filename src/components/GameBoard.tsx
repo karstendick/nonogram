@@ -1,6 +1,29 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Grid } from './Grid';
 import { useGameStore } from '../store/gameStore';
 import { CellState } from '../types';
+import { boardGeometry, fitCellSize, MIN_CELL, rowCluesTextWidth } from '../logic/boardFit';
+
+/** Cell size used before the board's space has been measured (and in jsdom). */
+const UNMEASURED_CELL = 22;
+
+/**
+ * The size of an element's content box, kept current as it changes — on
+ * rotation, on folding or unfolding, or when the window is resized.
+ */
+function useElementSize(ref: React.RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setSize({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return size;
+}
 
 interface GameBoardProps {
   // Replay passes the grid to draw; normal play draws the player's own grid
@@ -11,6 +34,34 @@ interface GameBoardProps {
 export function GameBoard({ displayGrid, interactive = true }: GameBoardProps) {
   const { currentPuzzle, playerGrid: storeGrid, markMultipleCells } = useGameStore();
   const playerGrid = displayGrid ?? storeGrid;
+  const areaRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const area = useElementSize(areaRef);
+
+  const shape = currentPuzzle && {
+    width: currentPuzzle.width,
+    height: currentPuzzle.height,
+    rowClues: currentPuzzle.rowClues,
+    maxColClues: Math.max(...currentPuzzle.columnClues.map((clue) => clue.length)),
+  };
+  const estimate = shape && area ? fitCellSize(shape, area) : UNMEASURED_CELL;
+
+  // fitCellSize estimates the clues' size from their font. If the rendered
+  // board still comes out larger than its space, step the cell down until it
+  // fits. The correction belongs to one space and one puzzle: a new size or a
+  // new puzzle starts again from the estimate.
+  const fitKey = `${area?.width}x${area?.height}:${currentPuzzle?.id}`;
+  const [correction, setCorrection] = useState({ key: fitKey, steps: 0 });
+  const steps = correction.key === fitKey ? correction.steps : 0;
+  const cell = Math.max(MIN_CELL, estimate - steps);
+
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!area || !board || cell <= MIN_CELL) return;
+    if (board.offsetWidth > area.width || board.offsetHeight > area.height) {
+      setCorrection({ key: fitKey, steps: steps + 1 });
+    }
+  }, [area, cell, fitKey, steps]);
 
   if (!currentPuzzle) {
     return <div className="text-gray-600">No puzzle loaded</div>;
@@ -79,122 +130,124 @@ export function GameBoard({ displayGrid, interactive = true }: GameBoardProps) {
     }
   };
 
-  // Find max number of clues for any row (for width calculation)
-  const maxRowClues = Math.max(...rowClues.map((clue) => clue.length));
-
-  // Find max number of clues for any column (for height calculation)
-  const maxColClues = Math.max(...columnClues.map((clue) => clue.length));
-
-  // Use smaller cells for large puzzles on mobile to fit entire puzzle on screen
-  const isLargePuzzle = width > 10 || height > 10;
-  const mobileCellWidth = isLargePuzzle ? 'w-[22px]' : 'w-10';
-  const mobileCellHeight = isLargePuzzle ? 'h-[22px]' : 'h-10';
-  const mobilePadding = isLargePuzzle ? 'p-0' : 'p-1';
-  const mobileClueTextSize = isLargePuzzle ? 'text-[0.5rem]' : 'text-xs';
-  const mobileClueWidth = isLargePuzzle ? maxRowClues * 0.9 : maxRowClues * 1.25;
-  const mobileGap = isLargePuzzle ? 'gap-0' : 'gap-1';
-  const mobileRowCluePadding = isLargePuzzle ? 'pr-0' : 'pr-0.5';
-  const mobileColCluePadding = isLargePuzzle ? 'pb-0' : 'pb-0.5';
-  // Column clues need full height for desktop to prevent cutoff
-  const clueHeight = maxColClues * 1.5;
+  const maxColClues = shape?.maxColClues ?? 0;
+  const g = boardGeometry(cell);
+  const rowCluesWidth = rowCluesTextWidth(rowClues, g) + g.gap;
+  const clueText = { fontSize: `${g.clueFont}px`, lineHeight: `${g.colClueSlot - 2}px` };
 
   return (
-    <div className={`inline-block bg-gray-50 ${mobilePadding} sm:p-4 rounded-none sm:rounded-lg`}>
-      {/* Top section: spacer + column clues */}
-      <div className={`flex ${mobileGap} sm:gap-2 mb-0 sm:mb-1`}>
-        {/* Top-left corner spacer */}
-        <div
-          className="shrink-0"
-          style={{
-            width: `${mobileClueWidth}rem`,
-          }}
-        />
-        {/* Column clues */}
-        <div
-          className="grid gap-0"
-          style={{
-            gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
-          }}
-        >
-          {columnClues.map((clues, colIndex) => {
-            const isComplete = isColComplete(colIndex) && interactive;
-            return (
-              <div
-                key={colIndex}
-                role={isComplete ? 'button' : undefined}
-                tabIndex={isComplete ? 0 : undefined}
-                onClick={() => handleColClueClick(colIndex)}
-                onKeyDown={(e) => {
-                  if (isComplete && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    handleColClueClick(colIndex);
-                  }
-                }}
-                className={`${mobileCellWidth} sm:w-12 flex flex-col items-center justify-end gap-0 sm:gap-0.5 ${mobileColCluePadding} sm:pb-1 select-none ${
-                  isComplete ? 'cursor-pointer hover:bg-gray-100 rounded' : ''
-                }`}
-                style={{
-                  minHeight: `${clueHeight}rem`,
-                }}
-              >
-                {clues.map((clue, idx) => (
-                  <div
-                    key={idx}
-                    className={`${mobileClueTextSize} sm:text-sm font-semibold text-center ${
-                      isComplete ? 'text-gray-400 line-through' : 'text-gray-700'
-                    }`}
-                  >
-                    {clue}
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Bottom section: row clues + grid */}
-      <div className={`flex ${mobileGap} sm:gap-2`}>
-        {/* Row clues */}
-        <div className="flex flex-col gap-0 shrink-0">
-          {rowClues.map((clues, rowIndex) => {
-            const isComplete = isRowComplete(rowIndex) && interactive;
-            return (
-              <div
-                key={rowIndex}
-                role={isComplete ? 'button' : undefined}
-                tabIndex={isComplete ? 0 : undefined}
-                onClick={() => handleRowClueClick(rowIndex)}
-                onKeyDown={(e) => {
-                  if (isComplete && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    handleRowClueClick(rowIndex);
-                  }
-                }}
-                className={`${mobileCellHeight} sm:h-12 flex items-center justify-end gap-0.5 sm:gap-1 ${mobileRowCluePadding} sm:pr-2 select-none ${
-                  isComplete ? 'cursor-pointer hover:bg-gray-100 rounded' : ''
-                }`}
-                style={{
-                  minWidth: `${mobileClueWidth}rem`,
-                }}
-              >
-                {clues.map((clue, idx) => (
-                  <div
-                    key={idx}
-                    className={`${mobileClueTextSize} sm:text-sm font-semibold text-center ${
-                      isComplete ? 'text-gray-400 line-through' : 'text-gray-700'
-                    }`}
-                  >
-                    {clue}
-                  </div>
-                ))}
-              </div>
-            );
-          })}
+    // The area fills whatever space the page gives the board and is what gets
+    // measured; m-auto centres the board without clipping it when it scrolls.
+    <div ref={areaRef} className="flex-1 w-full min-h-0 min-w-0 flex overflow-auto">
+      <div
+        ref={boardRef}
+        className={`m-auto shrink-0 bg-gray-50 ${g.padding > 4 ? 'rounded-lg' : 'rounded-none'}`}
+        style={{ padding: g.padding, ['--cell' as string]: `${cell}px` }}
+        data-cell-size={cell}
+      >
+        {/* Top section: spacer + column clues */}
+        <div className="flex" style={{ gap: g.gap, marginBottom: g.gap }}>
+          {/* Top-left corner spacer */}
+          <div
+            className="shrink-0"
+            style={{
+              width: rowCluesWidth,
+            }}
+          />
+          {/* Column clues */}
+          <div
+            className="grid gap-0"
+            style={{
+              gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
+            }}
+          >
+            {columnClues.map((clues, colIndex) => {
+              const isComplete = isColComplete(colIndex) && interactive;
+              return (
+                <div
+                  key={colIndex}
+                  role={isComplete ? 'button' : undefined}
+                  tabIndex={isComplete ? 0 : undefined}
+                  onClick={() => handleColClueClick(colIndex)}
+                  onKeyDown={(e) => {
+                    if (isComplete && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      handleColClueClick(colIndex);
+                    }
+                  }}
+                  className={`flex flex-col items-center justify-end select-none ${
+                    isComplete ? 'cursor-pointer hover:bg-gray-100 rounded' : ''
+                  }`}
+                  style={{
+                    width: cell,
+                    minHeight: maxColClues * g.colClueSlot,
+                    gap: 2,
+                  }}
+                >
+                  {clues.map((clue, idx) => (
+                    <div
+                      key={idx}
+                      className={`font-semibold text-center ${
+                        isComplete ? 'text-gray-400 line-through' : 'text-gray-700'
+                      }`}
+                      style={clueText}
+                    >
+                      {clue}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Game grid */}
-        <Grid displayGrid={displayGrid} interactive={interactive} />
+        {/* Bottom section: row clues + grid */}
+        <div className="flex" style={{ gap: g.gap }}>
+          {/* Row clues */}
+          <div className="flex flex-col gap-0 shrink-0">
+            {rowClues.map((clues, rowIndex) => {
+              const isComplete = isRowComplete(rowIndex) && interactive;
+              return (
+                <div
+                  key={rowIndex}
+                  role={isComplete ? 'button' : undefined}
+                  tabIndex={isComplete ? 0 : undefined}
+                  onClick={() => handleRowClueClick(rowIndex)}
+                  onKeyDown={(e) => {
+                    if (isComplete && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      handleRowClueClick(rowIndex);
+                    }
+                  }}
+                  className={`flex items-center justify-end select-none ${
+                    isComplete ? 'cursor-pointer hover:bg-gray-100 rounded' : ''
+                  }`}
+                  style={{
+                    height: cell,
+                    width: rowCluesWidth,
+                    gap: g.clueGap,
+                    paddingRight: g.gap,
+                  }}
+                >
+                  {clues.map((clue, idx) => (
+                    <div
+                      key={idx}
+                      className={`font-semibold text-center ${
+                        isComplete ? 'text-gray-400 line-through' : 'text-gray-700'
+                      }`}
+                      style={clueText}
+                    >
+                      {clue}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Game grid */}
+          <Grid displayGrid={displayGrid} interactive={interactive} />
+        </div>
       </div>
     </div>
   );

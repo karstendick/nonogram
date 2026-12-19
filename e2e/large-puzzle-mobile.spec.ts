@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { CODES, openPuzzleByCode } from './fixtures';
 
 test.describe('Large Puzzle Mobile Tests', () => {
-  test('15x15 puzzle should be scrollable and cells should be touch-friendly on mobile', async ({
+  test('15x15 puzzle should fit on screen with touch-friendly cells on mobile', async ({
     page,
     isMobile,
   }) => {
@@ -34,14 +34,18 @@ test.describe('Large Puzzle Mobile Tests', () => {
     expect(box).not.toBeNull();
     if (!box) return;
 
-    // Cells should maintain minimum size
+    // Cells are sized to fit the whole puzzle on screen (see
+    // board-fits-screen.spec.ts), but never below a tappable 16px.
     if (isMobile) {
-      // On mobile, large puzzles (15x15) use ~22px cells to fit entire puzzle on screen
-      expect(box.width).toBeGreaterThanOrEqual(22);
-      expect(box.height).toBeGreaterThanOrEqual(22);
-      // Verify we're using the smaller size for large puzzles (should be exactly 22px)
-      expect(box.width).toBeLessThanOrEqual(23); // Account for potential rounding
-      expect(box.height).toBeLessThanOrEqual(23);
+      expect(box.width).toBeGreaterThanOrEqual(16);
+      expect(box.height).toBeGreaterThanOrEqual(16);
+      const last = await cells.last().boundingBox();
+      const viewport = page.viewportSize();
+      expect(last).not.toBeNull();
+      if (last && viewport) {
+        expect(last.x + last.width).toBeLessThanOrEqual(viewport.width);
+        expect(last.y + last.height).toBeLessThanOrEqual(viewport.height);
+      }
     }
 
     // Cells should be square

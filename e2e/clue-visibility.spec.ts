@@ -14,7 +14,7 @@ test.describe('Clue Visibility Tests', () => {
     await expect(page.getByRole('gridcell').first()).toBeVisible();
 
     // Find the game board container using more specific selector
-    const gameBoard = page.locator('.inline-block.bg-gray-50').first();
+    const gameBoard = page.locator('[data-cell-size]');
     await expect(gameBoard).toBeVisible();
 
     // Get all clue numbers (both row and column)
@@ -66,7 +66,7 @@ test.describe('Clue Visibility Tests', () => {
     await expect(page.getByRole('gridcell').first()).toBeVisible();
 
     // Find the column clues container (top section)
-    const gameBoard = page.locator('.inline-block.bg-gray-50').first();
+    const gameBoard = page.locator('[data-cell-size]');
     const columnCluesSection = gameBoard.locator('.flex').first();
 
     // Get all column clue containers
@@ -109,7 +109,7 @@ test.describe('Clue Visibility Tests', () => {
     await expect(page.getByRole('gridcell').first()).toBeVisible();
 
     // Get the game board
-    const gameBoard = page.locator('.inline-block.bg-gray-50').first();
+    const gameBoard = page.locator('[data-cell-size]');
 
     // Get all clue numbers (simpler approach)
     const allClues = gameBoard.locator('.font-semibold');
@@ -145,7 +145,7 @@ test.describe('Clue Visibility Tests', () => {
     await expect(page.getByRole('gridcell').first()).toBeVisible();
 
     // Get the game board
-    const gameBoard = page.locator('.inline-block.bg-gray-50').first();
+    const gameBoard = page.locator('[data-cell-size]');
 
     // Get all clue numbers (simpler approach - same as passing tests)
     const allClues = gameBoard.locator('.font-semibold');
