@@ -119,4 +119,29 @@ test.describe('Solve replay', () => {
     await expect(page.getByText('Puzzle Complete!')).toBeVisible();
     await expect(page.getByText('Replaying your solve…')).not.toBeVisible();
   });
+
+  test('the board keeps its size from play to replay and back', async ({ page, hasTouch }) => {
+    await openHousePuzzle(page);
+    const cellSize = async () =>
+      Number(await page.locator('[data-cell-size]').getAttribute('data-cell-size'));
+
+    // Solve all but the last cell, and note the board's size while playing
+    const last = HOUSE_FILLED[HOUSE_FILLED.length - 1];
+    for (const [row, col] of HOUSE_FILLED.slice(0, -1)) {
+      await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();
+    }
+    const playing = await cellSize();
+
+    await page.locator(`[data-row="${last[0]}"][data-col="${last[1]}"]`).click();
+    await expect(page.getByText('Replaying your solve…')).toBeVisible();
+    expect(await cellSize()).toBe(playing);
+    if (hasTouch) {
+      // The fill/mark buttons stay put rather than leave and come back
+      await expect(page.getByRole('button', { name: 'Fill mode' })).toBeInViewport({ ratio: 1 });
+    }
+
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await expect(page.getByText('Puzzle Complete!')).toBeVisible();
+    expect(await cellSize()).toBe(playing);
+  });
 });

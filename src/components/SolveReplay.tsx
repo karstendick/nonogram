@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { GameBoard } from './GameBoard';
 import { buildReplayGrid, stepIntervalMs, REPLAY_TIMING } from '../logic/replay';
 import type { ReplayMark, ReplayTiming } from '../logic/replay';
@@ -12,6 +13,13 @@ interface SolveReplayProps {
   // reduced-motion preference. The automatic replay does not.
   forcePlay?: boolean;
   onFinished: () => void;
+  /**
+   * Where to draw the status line and Skip button. The game page passes a slot
+   * in its header, so the replay takes no space from the board: the board
+   * keeps its size from play to replay and back. Null while that slot is
+   * mounting (nothing is drawn); left out, they are drawn under the board.
+   */
+  controlsContainer?: HTMLElement | null;
 }
 
 const prefersReducedMotion = (): boolean =>
@@ -26,6 +34,7 @@ export function SolveReplay({
   timing = REPLAY_TIMING,
   forcePlay = false,
   onFinished,
+  controlsContainer,
 }: SolveReplayProps) {
   const [step, setStep] = useState(0);
 
@@ -77,24 +86,29 @@ export function SolveReplay({
 
   if (skip) return null;
 
+  const controls = (
+    <div className="shrink-0 flex items-center justify-center gap-2">
+      <p className="text-xs text-gray-600" role="status">
+        Replaying your solve…
+      </p>
+      <button
+        onClick={() => onFinished()}
+        className="px-2 py-0.5 text-xs bg-white text-gray-700 font-semibold rounded border border-gray-300 hover:bg-gray-50 transition-colors select-none"
+      >
+        Skip
+      </button>
+    </div>
+  );
+
   return (
     <div
       className="flex-1 min-h-0 w-full flex flex-col items-center"
       style={{ '--replay-fade-ms': `${timing.fadeMs}ms` } as React.CSSProperties}
     >
       <GameBoard displayGrid={grid} interactive={false} />
-
-      <div className="shrink-0 mt-3 flex flex-col items-center gap-2">
-        <p className="text-sm text-gray-600" role="status">
-          Replaying your solve…
-        </p>
-        <button
-          onClick={() => onFinished()}
-          className="px-4 py-2 bg-white text-gray-700 font-semibold rounded-lg border-2 border-gray-300 hover:bg-gray-50 transition-colors select-none"
-        >
-          Skip
-        </button>
-      </div>
+      {controlsContainer === undefined
+        ? controls
+        : controlsContainer && createPortal(controls, controlsContainer)}
     </div>
   );
 }
