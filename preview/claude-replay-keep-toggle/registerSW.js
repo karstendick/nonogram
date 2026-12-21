@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/nonogram/preview/claude-replay-keep-toggle/sw.js', { scope: '/nonogram/preview/claude-replay-keep-toggle/' })})}
