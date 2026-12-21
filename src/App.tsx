@@ -10,6 +10,7 @@ import { encodePuzzleCode, shareUrl } from './logic/puzzleCode';
 import { puzzleFromCode } from './logic/puzzleGenerator';
 import { buildReplaySequence } from './logic/replay';
 import { RatingBadge } from './components/RatingBadge';
+import { ROOMY_MEDIA, useMediaQuery } from './hooks/useMediaQuery';
 import type { Puzzle } from './types';
 
 /**
@@ -95,6 +96,12 @@ function App() {
   // Replay of the player's solve, shown before the completion modal
   const [replayPhase, setReplayPhase] = useState<'idle' | 'playing' | 'done'>('idle');
   const [forceReplay, setForceReplay] = useState(false);
+  // The replay's status and Skip button go in the header, in place of the
+  // puzzle code, so the board keeps the same space during the replay. Only the
+  // header on screen gets the slot.
+  const roomy = useMediaQuery(ROOMY_MEDIA);
+  const [replaySlot, setReplaySlot] = useState<HTMLDivElement | null>(null);
+  const replaying = replayPhase === 'playing' && currentPuzzle !== null;
   const [wasComplete, setWasComplete] = useState(isComplete);
 
   const replaySequence = useMemo(
@@ -212,8 +219,13 @@ function App() {
             )}
           </div>
           {currentPuzzle && (
-            <div className="flex justify-center">
-              <PuzzleCodeDisplay puzzle={currentPuzzle} />
+            // Fixed height: the replay controls take this row's place
+            <div className="h-7 flex items-center justify-center">
+              {replaying && !roomy ? (
+                <div ref={setReplaySlot} />
+              ) : (
+                <PuzzleCodeDisplay puzzle={currentPuzzle} />
+              )}
             </div>
           )}
         </div>
@@ -232,8 +244,12 @@ function App() {
                   {currentPuzzle.width} × {currentPuzzle.height}
                 </span>
               </div>
-              <div className="mt-2 flex justify-center">
-                <PuzzleCodeDisplay puzzle={currentPuzzle} />
+              <div className="mt-2 h-7 flex items-center justify-center">
+                {replaying && roomy ? (
+                  <div ref={setReplaySlot} />
+                ) : (
+                  <PuzzleCodeDisplay puzzle={currentPuzzle} />
+                )}
               </div>
             </>
           )}
@@ -250,23 +266,23 @@ function App() {
       {/* The board takes all the height the header leaves; GameBoard sizes its
           cells to fit. Landscape puts the mode toggle beside the board. */}
       <div className="w-full flex-1 min-h-0 flex flex-col landscape:flex-row roomy:mb-6">
-        {replayPhase === 'playing' && currentPuzzle ? (
+        {replaying && currentPuzzle ? (
           <SolveReplay
             sequence={replaySequence}
             width={currentPuzzle.width}
             height={currentPuzzle.height}
             forcePlay={forceReplay}
             onFinished={() => setReplayPhase('done')}
+            controlsContainer={replaySlot}
           />
         ) : (
-          <>
-            <GameBoard />
-            {/* Mobile Mode Toggle - directly below puzzle */}
-            <div className="w-full shrink-0 px-2 mt-1 mb-2 roomy:hidden landscape:w-auto landscape:my-0 landscape:self-center">
-              <ModeToggle />
-            </div>
-          </>
+          <GameBoard />
         )}
+        {/* Mobile Mode Toggle - beside or below the puzzle. Shown during the
+            replay too: taking it away would resize the board twice. */}
+        <div className="w-full shrink-0 px-2 mt-1 mb-2 roomy:hidden landscape:w-auto landscape:my-0 landscape:self-center">
+          <ModeToggle />
+        </div>
       </div>
 
       {/* Help tooltip - desktop only */}
