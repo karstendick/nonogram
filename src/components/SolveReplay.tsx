@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GameBoard } from './GameBoard';
 import { buildReplayGrid, stepIntervalMs, REPLAY_TIMING } from '../logic/replay';
@@ -40,7 +40,9 @@ export function SolveReplay({
 
   // Keep the callback out of the effect's deps so changing it can't restart the replay
   const onFinishedRef = useRef(onFinished);
-  onFinishedRef.current = onFinished;
+  useLayoutEffect(() => {
+    onFinishedRef.current = onFinished;
+  }, [onFinished]);
 
   // Nothing to watch, or motion the player didn't ask for
   const skip = sequence.length === 0 || (!forcePlay && prefersReducedMotion());
@@ -70,7 +72,7 @@ export function SolveReplay({
       frame = requestAnimationFrame(tick);
     };
 
-    setStep(0);
+    // The first tick draws step 0, which also rewinds a restarted replay
     frame = requestAnimationFrame(tick);
 
     return () => {

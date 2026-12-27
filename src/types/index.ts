@@ -59,8 +59,3 @@ export interface GameState {
   moves: number;
   isComplete: boolean;
 }
-
-// Puzzle collection
-export interface PuzzleCollection {
-  puzzles: PuzzleData[];
-}
