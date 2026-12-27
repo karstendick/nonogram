@@ -72,6 +72,11 @@
     "vite-plugin-pwa": "^0.21.2",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^14.0.9"
+    }
+  },
   "lint-staged": {
     "*.{ts,tsx}": [
       "eslint --fix",
