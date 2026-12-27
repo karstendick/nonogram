@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import puzzlesData from '../src/data/puzzles.json';
 import { ratePuzzleData } from '../src/logic/difficulty/ratePuzzle';
-import type { PuzzleCollection } from '../src/types';
 
 /**
  * The premades' ratings are stored rather than computed at load, because they
@@ -13,7 +12,7 @@ import type { PuzzleCollection } from '../src/types';
  * regression test on the scoring function.
  */
 describe('premade puzzle ratings', () => {
-  const data = puzzlesData as PuzzleCollection;
+  const data = puzzlesData;
 
   it('every premade carries a rating', () => {
     expect(data.puzzles.length).toBeGreaterThan(0);

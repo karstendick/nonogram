@@ -1,6 +1,5 @@
 import { Puzzle } from '../types';
 import puzzlesData from '../data/puzzles.json';
-import type { PuzzleCollection } from '../types';
 import { parsePuzzle } from '../logic/puzzleParser';
 import { RatingBadge } from './RatingBadge';
 
@@ -10,7 +9,7 @@ interface PuzzleSelectorProps {
 }
 
 export function PuzzleSelector({ onPuzzleSelected, currentPuzzleId }: PuzzleSelectorProps) {
-  const data = puzzlesData as PuzzleCollection;
+  const data = puzzlesData;
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 max-w-md mx-auto">
