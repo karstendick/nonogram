@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { decodePuzzleCode } from '../src/logic/puzzleCode';
 import { CODES, openPuzzleByCode } from './fixtures';
 
 /**
@@ -84,6 +85,27 @@ test('touch screens keep the mode toggle, at any size', async ({ page, hasTouch 
   await expect(page.getByRole('button', { name: 'Mark empty mode' })).toBeInViewport({ ratio: 1 });
 });
 
+test('all of the completion message can be reached', async ({ page }) => {
+  // The message is taller than a phone on its side, so there it has to scroll.
+  await page.goto('/');
+  await openPuzzleByCode(page, CODES.easy5);
+  const solution = decodePuzzleCode(CODES.easy5) ?? [];
+  for (const [row, cells] of solution.entries()) {
+    for (const [col, filled] of cells.entries()) {
+      if (filled) await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();
+    }
+  }
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  for (const part of [
+    page.getByRole('button', { name: 'Back to Puzzle Selection' }),
+    page.getByRole('heading', { name: 'Puzzle Complete!' }),
+  ]) {
+    await part.scrollIntoViewIfNeeded();
+    await expect(part).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test.describe('iPhone Duo: folding and rotating mid-game', () => {
   test.skip(({ isMobile }) => !isMobile, 'phones only');
 
@@ -98,12 +120,12 @@ test.describe('iPhone Duo: folding and rotating mid-game', () => {
 
     // outer portrait → unfold → rotate → rotate back → fold → outer landscape
     const views = [
-      { width: 466, height: 678 },
-      { width: 669, height: 951 },
-      { width: 951, height: 669 },
-      { width: 669, height: 951 },
-      { width: 466, height: 678 },
-      { width: 678, height: 466 },
+      { width: 382, height: 580 },
+      { width: 669, height: 867 },
+      { width: 951, height: 585 },
+      { width: 669, height: 867 },
+      { width: 382, height: 580 },
+      { width: 594, height: 368 },
     ];
     for (const view of views) {
       await page.setViewportSize(view);

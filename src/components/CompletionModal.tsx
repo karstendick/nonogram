@@ -48,8 +48,10 @@ export function CompletionModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl p-6 sm:p-8 max-w-md w-full animate-scale-in">
+    // m-auto centres the panel but, unlike items-center, lets all of it scroll
+    // into view on a screen shorter than it is.
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex overflow-y-auto z-50 p-4">
+      <div className="m-auto bg-white rounded-lg shadow-xl p-6 sm:p-8 max-w-md w-full animate-scale-in">
         {/* Celebration emoji */}
         <div className="text-6xl text-center mb-4">🎉</div>
 
