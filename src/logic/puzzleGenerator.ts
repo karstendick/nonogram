@@ -40,10 +40,7 @@ export function generatePuzzle(
  * skips the solve. Ten entries, built once.
  */
 const PREMADES_BY_CODE = new Map<string, PuzzleData>(
-  (puzzlesData as { puzzles: PuzzleData[] }).puzzles.map((data) => [
-    encodePuzzleCode(parsePuzzle(data).solution),
-    data,
-  ])
+  puzzlesData.puzzles.map((data) => [encodePuzzleCode(parsePuzzle(data).solution), data])
 );
 
 /**

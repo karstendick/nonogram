@@ -177,4 +177,33 @@ describe('SolveReplay', () => {
     advance(REPLAY_TIMING.maxIntervalMs * 2 + FRAME);
     expect(drawnMarks()).toBe(2);
   });
+
+  it('keeps playing when the callback changes, and calls the latest one', () => {
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { rerender } = render(
+      <SolveReplay sequence={SEQUENCE} width={3} height={3} onFinished={first} />
+    );
+    advance(REPLAY_TIMING.maxIntervalMs * 2 + FRAME);
+
+    rerender(<SolveReplay sequence={SEQUENCE} width={3} height={3} onFinished={latest} />);
+    expect(drawnMarks()).toBe(2);
+
+    advance(REPLAY_TIMING.maxIntervalMs * 2 + FRAME);
+    advance(REPLAY_TIMING.holdMs);
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts over when the sequence changes', () => {
+    const { rerender } = render(
+      <SolveReplay sequence={SEQUENCE} width={3} height={3} onFinished={vi.fn()} />
+    );
+    advance(REPLAY_TIMING.maxIntervalMs * 2 + FRAME);
+    expect(drawnMarks()).toBe(2);
+
+    rerender(<SolveReplay sequence={[...SEQUENCE]} width={3} height={3} onFinished={vi.fn()} />);
+    advance(FRAME);
+    expect(drawnMarks()).toBe(0);
+  });
 });

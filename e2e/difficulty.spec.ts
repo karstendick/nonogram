@@ -44,12 +44,13 @@ test.describe('difficulty selection', () => {
 
     // Evil needs reasoning by contradiction, which is the slowest thing the
     // generator does. Every query below needs the main thread, so a frozen tab
-    // would time out here rather than pass. The puzzle is sometimes ready before
-    // the first query, and the button gone with it, so the board counts too.
-    const button = page.getByRole('button', { name: /Play Random Puzzle|Generating/i });
-    const firstCell = page.locator('[data-row="0"][data-col="0"]');
-    await expect(button.or(firstCell)).toBeVisible();
-    await expect(firstCell).toBeVisible({ timeout: 30000 });
+    // would time out here rather than pass. The board counts too: the puzzle can
+    // be ready before the first query runs, and then the button is already gone.
+    const cell = page.locator('[data-row="0"][data-col="0"]');
+    await expect(
+      page.getByRole('button', { name: /Play Random Puzzle|Generating/i }).or(cell)
+    ).toBeVisible();
+    await expect(cell).toBeVisible({ timeout: 30000 });
     // Evil is the level whose rung is reasoning by contradiction, so the name
     // proves what the technique used to
     await expect(page.getByLabel('Difficulty: Evil').first()).toBeAttached();

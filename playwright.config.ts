@@ -45,8 +45,9 @@ export default defineConfig({
 
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: 'http://localhost:5173',
+    /* Base URL to use in actions like `await page.goto('/')`. Set by `webServer`
+       below once the server is up; test workers load this file after that. */
+    baseURL: process.env['E2E_BASE_URL'],
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -106,11 +107,19 @@ export default defineConfig({
     },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /**
+   * Every run starts its own dev server, so runs in different worktrees can
+   * overlap and never test each other's code. Vite takes the first free port
+   * from 5273 up, which leaves 5173 to `npm run dev`. The address it prints is
+   * stored in E2E_BASE_URL (Playwright upper-cases the group name).
+   *
+   * The host is an IP address because `localhost` is ambiguous: one server can
+   * hold a port on IPv4 while another holds the same port on IPv6.
+   */
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !isCI,
+    command: 'npm run dev -- --host 127.0.0.1 --port 5273',
+    /* The trailing slash makes sure the whole port has been printed. */
+    wait: { stdout: /Local:\s+(?<e2e_base_url>http:\/\/127\.0\.0\.1:\d+)\// },
     timeout: 120000,
   },
 });

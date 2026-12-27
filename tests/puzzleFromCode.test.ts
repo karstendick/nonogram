@@ -4,9 +4,8 @@ import { encodePuzzleCode } from '../src/logic/puzzleCode';
 import { parsePuzzle } from '../src/logic/puzzleParser';
 import puzzlesData from '../src/data/puzzles.json';
 import { SIZES } from '../src/logic/generation/levels';
-import type { PuzzleData } from '../src/types';
 
-const premades = (puzzlesData as { puzzles: PuzzleData[] }).puzzles;
+const premades = puzzlesData.puzzles;
 
 describe('puzzleFromCode', () => {
   it('reproduces a generated puzzle exactly', () => {
