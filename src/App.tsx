@@ -39,14 +39,15 @@ function PuzzleCodeDisplay({ puzzle, className = '' }: { puzzle: Puzzle; classNa
   return (
     <button
       onClick={handleClick}
-      className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs font-mono bg-gray-100 hover:bg-gray-200 rounded transition-colors select-none ${className}`}
+      className={`inline-flex max-w-full items-center gap-1.5 px-2 py-1 text-xs font-mono bg-gray-100 hover:bg-gray-200 rounded transition-colors select-none ${className}`}
       title="Copy a link to this puzzle"
       aria-label={`Copy link to puzzle ${code}`}
     >
       <span className="text-gray-600">Code:</span>
-      <span className="font-semibold text-gray-800">{code}</span>
+      {/* On a short screen's one-row header, a long code gives way to the rest */}
+      <span className="font-semibold text-gray-800 landscape:truncate">{code}</span>
       {copied ? (
-        <span className="text-green-600 font-semibold">✓ Copied link</span>
+        <span className="text-green-600 font-semibold landscape:shrink-0">✓ Copied link</span>
       ) : (
         <span className="text-gray-400">📋</span>
       )}
@@ -195,18 +196,28 @@ function App() {
     <div className="h-[100dvh] roomy:h-[calc(100dvh-4rem)] bg-gray-50 roomy:bg-gradient-to-br roomy:from-blue-50 roomy:to-indigo-100 flex flex-col items-center roomy:p-8">
       {/* Header - minimal on mobile, full on desktop */}
       <div className="w-full roomy:text-center roomy:mb-6">
-        {/* Mobile header - compact */}
-        <div className="roomy:hidden px-2 py-2 bg-gray-50">
-          <div className="flex items-center justify-between mb-1">
-            <button
-              onClick={handleBackToLanding}
-              className="p-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors select-none"
-              aria-label="Back to home"
-            >
-              ← Back
-            </button>
-            {currentPuzzle && (
-              <div className="text-xs text-gray-600 text-right">
+        {/* Mobile header - compact. Portrait puts the puzzle code on a row of
+            its own; landscape, where height is scarce, fits everything on one.
+            That row's height is fixed so nothing in it can resize the board. */}
+        <div className="roomy:hidden px-2 py-2 landscape:py-0 bg-gray-50 flex flex-wrap items-center justify-between gap-y-1 landscape:flex-nowrap landscape:gap-x-2 landscape:h-9">
+          <button
+            onClick={handleBackToLanding}
+            className="shrink-0 p-2 landscape:py-1.5 text-gray-700 hover:bg-gray-100 rounded-md transition-colors select-none"
+            aria-label="Back to home"
+          >
+            ← Back
+          </button>
+          {currentPuzzle && (
+            <>
+              {/* Fixed height: the replay controls take the code's place */}
+              <div className="order-last w-full h-7 flex items-center justify-center landscape:order-none landscape:w-auto landscape:min-w-0">
+                {replaying && !roomy ? (
+                  <div ref={setReplaySlot} />
+                ) : (
+                  <PuzzleCodeDisplay puzzle={currentPuzzle} />
+                )}
+              </div>
+              <div className="text-xs text-gray-600 text-right landscape:shrink-0 landscape:whitespace-nowrap">
                 <div>
                   {currentPuzzle.width} × {currentPuzzle.height}
                 </div>
@@ -216,17 +227,7 @@ function App() {
                   className="text-[10px] leading-tight"
                 />
               </div>
-            )}
-          </div>
-          {currentPuzzle && (
-            // Fixed height: the replay controls take this row's place
-            <div className="h-7 flex items-center justify-center">
-              {replaying && !roomy ? (
-                <div ref={setReplaySlot} />
-              ) : (
-                <PuzzleCodeDisplay puzzle={currentPuzzle} />
-              )}
-            </div>
+            </>
           )}
         </div>
 
