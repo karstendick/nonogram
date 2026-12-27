@@ -1,0 +1,41 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for everything routine. Major updates still get a PR each.
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Majors we are holding back on purpose. Remove an entry to be offered
+      # that upgrade again.
+      #
+      # typescript-eslint does not support TypeScript 7
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # eslint-plugin-react and eslint-plugin-jsx-a11y stop at ESLint 9
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
+      # Tailwind 4 is a large migration for little gain
+      - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    # "/" covers .github/workflows, but not our composite actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
