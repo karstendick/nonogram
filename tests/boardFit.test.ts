@@ -18,7 +18,8 @@ const five = { width: 5, height: 5, rowClues: [[1, 1, 1], [5]], maxColClues: 3 }
 
 describe('fitCellSize', () => {
   it('gives the largest cell whose board fits', () => {
-    const area = { width: 466, height: 450 };
+    // The iPhone Duo's outer screen, less the header and mode toggle
+    const area = { width: 382, height: 340 };
     const cell = fitCellSize(fifteen, area);
     const fits = boardSize(fifteen, cell);
     const next = boardSize(fifteen, cell + 1);
@@ -29,11 +30,21 @@ describe('fitCellSize', () => {
   });
 
   it('is limited by height on a short, wide screen', () => {
-    // The iPhone Duo's inner screen on its side, less the header
-    const wide = fitCellSize(fifteen, { width: 890, height: 540 });
-    const square = fitCellSize(fifteen, { width: 890, height: 890 });
+    // The iPhone Duo's inner screen on its side, less the header and mode toggle
+    const wide = fitCellSize(fifteen, { width: 843, height: 549 });
+    const square = fitCellSize(fifteen, { width: 843, height: 843 });
     expect(wide).toBeLessThan(square);
-    expect(boardSize(fifteen, wide).height).toBeLessThanOrEqual(540);
+    expect(boardSize(fifteen, wide).height).toBeLessThanOrEqual(549);
+  });
+
+  it('fits all but the tallest 15×15 clues on the shortest screen', () => {
+    // The iPhone Duo's outer screen on its side, less the header and mode
+    // toggle. Seven column clues is about the most a generated 15×15 has.
+    const area = { width: 486, height: 332 };
+    const tall = { ...fifteen, maxColClues: 7 };
+    const board = boardSize(tall, fitCellSize(tall, area));
+    expect(board.width).toBeLessThanOrEqual(area.width);
+    expect(board.height).toBeLessThanOrEqual(area.height);
   });
 
   it('never grows past the desktop size', () => {

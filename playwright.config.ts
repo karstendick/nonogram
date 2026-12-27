@@ -4,12 +4,11 @@ const isCI = process.env['CI'] !== undefined;
 
 /**
  * iPhone Duo (Apple's foldable). Playwright has no preset for it yet, so
- * these are built by hand. The outer screen is the published 1398×2034 panel
- * at 3×: 466×678. Third-party spec sites disagree on the inner screen
- * (626×890 or 669×951); a real Duo showed the desktop layout in inner
- * portrait, which needs at least 640px of width, so it is 669×951. Replace
- * these with a preset once Playwright ships one. Heights are the whole
- * screen; Safari's toolbars take some of that.
+ * these are built by hand, from the sizes WebKit published for a page in
+ * Safari on each screen:
+ * https://webkit.org/blog/18486/webkit-features-for-safari-27-1/
+ * Heights are the smallest it lists (SVH), which leave room for Safari's
+ * toolbars. Replace these with a preset once Playwright ships one.
  */
 const iPhoneDuo = (width: number, height: number) => ({
   ...devices['iPhone 15 Pro'],
@@ -87,10 +86,10 @@ export default defineConfig({
       },
     },
 
-    { name: 'iPhone Duo outer', use: iPhoneDuo(466, 678) },
-    { name: 'iPhone Duo outer landscape', use: iPhoneDuo(678, 466) },
-    { name: 'iPhone Duo inner', use: iPhoneDuo(669, 951) },
-    { name: 'iPhone Duo inner landscape', use: iPhoneDuo(951, 669) },
+    { name: 'iPhone Duo outer', use: iPhoneDuo(382, 580) },
+    { name: 'iPhone Duo outer landscape', use: iPhoneDuo(594, 368) },
+    { name: 'iPhone Duo inner', use: iPhoneDuo(669, 867) },
+    { name: 'iPhone Duo inner landscape', use: iPhoneDuo(951, 585) },
 
     {
       name: 'iPad Pro',
