@@ -277,6 +277,10 @@ a device that already registered a preview worker keeps it, so previews need a w
 that actively cleans up ([Workbox guidance on removing a service
 worker](https://developer.chrome.com/docs/workbox/remove-buggy-service-workers)).
 
+That worker deletes every cache on the domain, including production's offline copy, so
+preview pages don't register it (`injectRegister` is `null`). Only a device that already
+has a preview worker picks it up, as an update.
+
 A consequence is that previews are not installable and have no offline support, so PWA
 behavior itself can only be reviewed on production or from a local `npm run build &&
 npm run preview`.

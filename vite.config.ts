@@ -19,6 +19,10 @@ export default defineConfig({
       // one instead of none at all: deleting the file does not reliably unregister
       // a worker a device already has, but a self-destroying worker does.
       selfDestroying: isPreviewBuild,
+      // That worker also deletes every cache on the domain, including production's
+      // offline copy. Preview pages therefore never register it; only a device that
+      // already has a preview worker picks it up, as an update.
+      injectRegister: isPreviewBuild ? null : 'auto',
       registerType: 'autoUpdate',
       workbox: {
         // The production scope (/nonogram/) covers /nonogram/preview/*. Without
