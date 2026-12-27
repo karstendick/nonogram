@@ -49,6 +49,9 @@ be installed to a home screen.
 
 ## Setup
 
+CI builds, tests and deploys on the Node version in `.nvmrc`. With nvm, `nvm use`
+switches to it.
+
 ```bash
 npm install
 ```
